@@ -47,13 +47,13 @@ git ls-files | grep -E "\.(db|sqlite3?|png|docx|pdf)$|config\.json" || echo "CLE
 ## 4. Git 命令
 
 ```bash
-cd <repo-dir>          # 仓库根目录
+cd /path/to/antibac-quiz-db-opensource   # 仓库根目录
 
 git init
 git checkout -b main
 
 # 若远程已有提交（例如网页端建的 LICENSE），先对齐：
-git remote add origin https://github.com/<owner>/quizbank-lite.git
+git remote add origin https://github.com/meme-ovo/quizbank-lite.git
 git fetch origin main
 git reset --soft FETCH_HEAD    # 保留远程 LICENSE，暂存其内容
 
@@ -69,7 +69,7 @@ git push -u origin main
 如果本地已有 git 仓库或要换远程地址：
 
 ```bash
-git remote set-url origin https://github.com/<owner>/quizbank-lite.git
+git remote set-url origin https://github.com/meme-ovo/quizbank-lite.git
 ```
 
 ---
