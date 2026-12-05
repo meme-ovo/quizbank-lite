@@ -1,0 +1,22 @@
+{
+  "database": "data/quiz.db",
+  "upload_folder": "data/uploads",
+  "secret_key": "change-me-for-local-use",
+  "match": {
+    "title_threshold": 0.62,
+    "combined_threshold": 0.70,
+    "top_n": 5,
+    "ngram_size": 3
+  },
+  "ocr": {
+    "enabled": false,
+    "language": "ch",
+    "use_gpu": false
+  },
+  "web": {
+    "headless": true,
+    "wait_seconds": 3,
+    "user_data_dir": "data/browser_profile"
+  },
+  "site_configs": {}
+}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}题目 #{{ q.id }}{% endblock %}
+{% block content %}
+<div class="section-title">
+  <h1>题目 #{{ q.id }}</h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('question_edit', qid=q.id) }}">编辑</a>
+    <form method="post" action="{{ url_for('question_delete', qid=q.id) }}" onsubmit="return confirm('确认删除此题?');">
+      <button class="btn btn-danger" type="submit">删除</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <h2 class="qstem">{{ q.stem }}</h2>
+  {% if q.options %}<ol class="options">{% for o in q.options %}<li>{{ o }}</li>{% endfor %}</ol>{% endif %}
+  <div class="divider"></div>
+  <dl class="kv">
+    <dt>答案</dt><dd><strong>{{ q.answer or '未填写' }}</strong></dd>
+    <dt>解析</dt><dd>{{ q.analysis or '—' }}</dd>
+    <dt>章节</dt><dd>{{ q.chapter_name or '未分类' }}</dd>
+    <dt>题型</dt><dd>{{ '多选' if q.qtype == 'multi' else '单选' }}</dd>
+    <dt>来源</dt><dd>{{ q.source_type }} · {{ q.source_ref or '—' }}</dd>
+    <dt>原图</dt><dd>{{ q.image_path or '—' }}</dd>
+    <dt>置信度</dt><dd>{{ '%.2f'|format(q.confidence) }}</dd>
+    <dt>状态</dt><dd><span class="tag {{ 'tag-pending' if q.review_status == 'pending' else 'tag-ok' }}">{{ q.review_status }}</span></dd>
+    <dt>备注</dt><dd>{{ q.note or '—' }}</dd>
+    <dt>更新</dt><dd>{{ q.updated_at }}</dd>
+  </dl>
+</div>
+{% endblock %}

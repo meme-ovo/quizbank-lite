@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}QuizBank Lite{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">QuizBank Lite</div>
+  <nav class="nav">
+    <a href="{{ url_for('index') }}">首页</a>
+    <a href="{{ url_for('questions') }}">题库</a>
+    <a href="{{ url_for('chapters') }}">章节</a>
+    <a href="{{ url_for('import_page') }}">导入</a>
+    <a href="{{ url_for('conflicts_page') }}">冲突裁决</a>
+    <a href="{{ url_for('match_page') }}">考试匹配</a>
+  </nav>
+  <div class="badges">
+    <span class="tag">{{ stats.questions }} 题</span>
+    {% if stats.pending %}<span class="tag tag-pending">待确认 {{ stats.pending }}</span>{% endif %}
+    {% if stats.conflicts %}<span class="tag tag-danger">待裁决 {{ stats.conflicts }}</span>{% endif %}
+  </div>
+</header>
+<main>
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash">
+        {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

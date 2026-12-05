@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}站点配置{% endblock %}
+{% block content %}
+<h1>站点配置</h1>
+<p class="hint">同一小测平台保存一次配置,下次直接选用。配置会存到 SQLite,不会提交到 Git。</p>
+<div class="card">
+  <h2>已有配置</h2>
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>名称</th><th>域名</th><th>操作</th></tr>
+    {% for c in configs %}
+    <tr><td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.domain or '—' }}</td>
+      <td><form method="post" action="{{ url_for('site_config_delete', sid=c.id) }}" onsubmit="return confirm('删除配置?');">
+        <button class="btn btn-small btn-danger" type="submit">删除</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="hint">暂无配置</td></tr>{% endfor %}
+  </table></div>
+</div>
+<div class="card">
+  <h2>新增 / 覆盖配置</h2>
+  <form method="post" action="{{ url_for('site_config_save') }}">
+    <div class="form-row cols-2">
+      <div><label>配置名称</label><input name="name" placeholder="例如:学校小测平台" required></div>
+      <div><label>域名(仅备注)</label><input name="domain" placeholder="example.edu.cn"></div>
+    </div>
+    <div class="form-row"><div><label>配置 JSON</label>
+      <textarea name="config" style="min-height:320px" class="mono">{{ default_json }}</textarea></div></div>
+    <p class="hint">常用字段:<span class="mono">main_selector</span>(正文容器)、<span class="mono">question_selector</span>(题目卡片)、<span class="mono">exclude_selectors</span>(排除区)、<span class="mono">qnum_pattern</span> / <span class="mono">option_pattern</span> / <span class="mono">answer_pattern</span>(正则)。填 question_selector 后命中率最高。</p>
+    <button class="btn btn-primary" type="submit">保存配置</button>
+  </form>
+</div>
+{% endblock %}

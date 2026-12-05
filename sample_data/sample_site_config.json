@@ -1,0 +1,16 @@
+{
+  "main_selector": "#question-list",
+  "question_selector": ".quiz-item",
+  "stem_selector": ".stem",
+  "option_selector": ".option",
+  "answer_selector": ".answer",
+  "analysis_selector": ".analysis",
+  "exclude_selectors": [
+    "header", "nav", "aside", "footer", "script", "style",
+    ".sidebar", ".breadcrumb", ".pagination", ".timer", ".progress", ".ad"
+  ],
+  "qnum_pattern": "^\\s*(\\d+)\\s*[.、．)）:]",
+  "option_pattern": "^\\s*([A-Za-z])\\s*[.、．)）:：]",
+  "answer_pattern": "(?:正确答案|答案)\\s*[:：]?\\s*([A-Za-z]{1,6})",
+  "analysis_pattern": "(?:解析|分析)\\s*[:：]\\s*([^\\n]+)"
+}

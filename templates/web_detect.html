@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}小测网页检测{% endblock %}
+{% block content %}
+<h1>小测网页题目精准检测</h1>
+{% if not playwright %}
+<div class="fail">未安装 Playwright。请运行:<br>
+<span class="mono">python -m pip install -r requirements-web.txt</span><br>
+<span class="mono">python -m playwright install chromium</span></div>
+{% endif %}
+
+<div class="card">
+  <h2>第一步:打开小测页面</h2>
+  <p class="hint">需要登录时,取消勾选「无头模式」,浏览器会显示出来供你手动登录;登录状态会保存在本地 <span class="mono">data/browser_profile</span>,下次复用。</p>
+  <form method="post" action="{{ url_for('web_detect_open') }}">
+    <div class="form-row cols-2">
+      <div><label>小测网页 URL</label><input name="url" placeholder="https://..." required></div>
+      <div><label>站点配置(可选)</label><select name="site_id"><option value="">自动检测(通用规则)</option>
+        {% for c in configs %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select></div>
+    </div>
+    <div class="actions">
+      <label style="margin:0"><input type="checkbox" name="headless" checked> 无头模式(不需要登录时勾选)</label>
+      <button class="btn btn-primary" type="submit">打开页面</button>
+      <span class="tag {{ 'tag-ok' if opened else 'tag-muted' }}">{{ '浏览器已打开' if opened else '浏览器未打开' }}</span>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>第二步:检测题目块</h2>
+    <a class="btn btn-small" href="{{ url_for('site_configs') }}">管理站点配置</a>
+  </div>
+  <form method="post" action="{{ url_for('web_detect_run') }}" class="form-row inline">
+    <div><label>站点配置(可选)</label><select name="site_id"><option value="">通用规则</option>
+      {% for c in configs %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+    <div><button class="btn btn-primary" type="submit" {% if not opened %}disabled{% endif %}>开始检测</button></div>
+    <div><button class="btn" type="submit" formaction="{{ url_for('web_detect_close') }}">关闭浏览器</button></div>
+  </form>
+</div>
+
+{% if items %}
+<div class="card">
+  <div class="section-title"><h2>检测结果({{ items|length }} 题)</h2>
+    <span class="hint">低置信度题默认未勾选,请人工确认后入库</span></div>
+  <form method="post" action="{{ url_for('web_detect_confirm') }}">
+    <div class="form-row cols-2">
+      <div><label>默认章节</label><input name="chapter" value="未分类"></div>
+      <div><label>来源 URL / 备注</label><input name="source_ref" value="小测网页"></div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>选择</th><th>题号</th><th>题干</th><th>选项(每行一个)</th><th>答案</th><th>置信度</th><th>区域截图</th></tr>
+      {% for q in items %}
+      <tr>
+        <td><input type="checkbox" name="selected" value="{{ loop.index0 }}" {% if q.selected %}checked{% endif %}></td>
+        <td>{{ q.number }}</td>
+        <td><textarea name="stem_{{ loop.index0 }}" style="min-width:240px">{{ q.stem }}</textarea></td>
+        <td><textarea name="opts_{{ loop.index0 }}" style="min-width:200px">{% for o in q.options %}{{ o.key }}. {{ o.text }}
+{% endfor %}</textarea></td>
+        <td><input name="answer_{{ loop.index0 }}" value="{{ q.answer or '' }}" style="min-width:60px"></td>
+        <td><span class="tag {{ 'tag-ok' if q.confidence >= 0.75 else 'tag-pending' }}">{{ '%.2f'|format(q.confidence) }}</span></td>
+        <td>{% if q.crop %}<img class="shot" src="{{ url_for('uploaded_file', name=q.crop|basename) }}" style="max-width:160px;max-height:110px" alt="区域截图">
+            {% else %}<span class="hint">无</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn btn-primary" type="submit">勾选入库</button>
+      <span class="hint">答案冲突的题目会自动进入「冲突裁决」页,不会覆盖正式答案。</span>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>最近检测记录</h2>
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>URL</th><th>站点</th><th>状态</th><th>时间</th></tr>
+    {% for s in sessions %}<tr><td>{{ s.id }}</td><td>{{ s.url|brief(70) }}</td><td>{{ s.site_name or '—' }}</td>
+      <td>{{ s.status }}</td><td>{{ s.created_at }}</td></tr>
+    {% else %}<tr><td colspan="5" class="hint">暂无检测记录</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

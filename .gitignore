@@ -1,0 +1,42 @@
+# ===== 真实题库数据(绝不入库) =====
+data/quiz.db
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+*.db
+*.sqlite
+*.sqlite3
+
+# 上传的真实图片、文档、OCR 原图
+data/uploads/*
+!data/uploads/.gitkeep
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.bmp
+*.tif
+*.tiff
+*.docx
+*.doc
+*.pdf
+
+# 本地浏览器登录态与站点配置(可能含隐私)
+data/browser_profile/
+data/site_configs.json
+config.json
+
+# 导出的匹配结果、备份与表格
+exports/
+*.xlsx
+*.xls
+
+# ===== 常规忽略 =====
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+.vscode/
+.idea/
+.DS_Store

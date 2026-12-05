@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}考试匹配{% endblock %}
+{% block content %}
+<h1>期末考试匹配</h1>
+<div class="card">
+  <h2>粘贴题目文字</h2>
+  <p class="hint">可以直接粘贴题干 + 选项;也可以粘贴 OCR 识别后的文字。</p>
+  <form method="post" action="{{ url_for('match_text') }}">
+    <textarea name="query" style="min-height:130px" placeholder="把题目粘贴到这里…">{{ result.query if result else '' }}</textarea>
+    <div style="margin-top:10px"><button class="btn btn-primary" type="submit">在本地题库中匹配</button></div>
+  </form>
+  <div class="divider"></div>
+  <h2>或上传 / 粘贴题目照片</h2>
+  <form method="post" action="{{ url_for('match_image') }}" enctype="multipart/form-data">
+    <input type="file" name="image" id="matchImageFile" accept="image/*" required>
+    <div class="paste-zone" id="matchPasteZone" tabindex="0">点击此处后按 Ctrl+V 粘贴题目截图</div>
+    <img id="matchPreview" class="paste-preview" alt="粘贴预览">
+    <div style="margin-top:10px"><button class="btn" type="submit">OCR 识别并匹配</button></div>
+  </form>
+</div>
+
+{% if result %}
+  {% if result.ocr_text %}
+  <div class="card"><h2>OCR 识别文本</h2>
+    <textarea readonly style="min-height:100px">{{ result.ocr_text }}</textarea>
+    <p class="hint">识别置信度:{{ '%.2f'|format(result.ocr_conf) if result.ocr_conf is defined else '—' }} · 请核对文字后再匹配</p>
+  </div>
+  {% endif %}
+
+  {% if result.matched %}
+  <div class="ok">✓ {{ result.message }}<br>
+    <strong>题目:</strong> {{ result.best.stem }}<br>
+    <strong>答案:</strong> <span class="answer-text">{{ result.best.answer_text or result.best.answer }}</span><br>
+    <strong>章节:</strong> {{ result.best.chapter }}
+  </div>
+  {% else %}
+  <div class="fail">✗ {{ result.message }}</div>
+  {% endif %}
+
+  <div class="card">
+    <h2>候选题目(Top {{ result.candidates|length }})</h2>
+    <p class="hint">只有「已确认」才是匹配结果;「未确认」仅供人工核对,不能作为答案。</p>
+    <div class="table-wrap"><table>
+      <tr><th>#</th><th>综合分</th><th>相似度</th><th>题干</th><th>答案</th><th>章节</th><th>状态</th></tr>
+      {% for q in result.candidates %}
+      <tr>
+        <td>{{ loop.index }}</td><td>{{ '%.3f'|format(q.score) }}</td><td>{{ '%.0f%%'|format(q.similarity * 100) }}</td>
+        <td>{{ q.stem|brief(70) }}</td>
+        <td>{{ q.answer_text or q.answer }}</td>
+        <td>{{ q.chapter }}</td>
+        <td><span class="tag {{ 'tag-ok' if q.confirmed else 'tag-pending' }}">{{ '已确认' if q.confirmed else '未确认' }}</span></td>
+      </tr>
+      {% endfor %}
+    </table></div>
+  </div>
+{% endif %}
+{% endblock %}

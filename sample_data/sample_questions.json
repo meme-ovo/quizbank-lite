@@ -1,0 +1,110 @@
+[
+  {
+    "chapter": "未分类",
+    "qtype": "single",
+    "stem": "下列哪一项不是 Python 的基本数据类型?",
+    "options": [
+      "A. int",
+      "B. list",
+      "C. for",
+      "D. str"
+    ],
+    "answer": "C",
+    "analysis": "for 是循环关键字,int / list / str 才是基本数据类型。",
+    "source_type": "text",
+    "source_ref": "虚构示例数据",
+    "confidence": 1.0,
+    "review_status": "approved",
+    "note": "虚构示例,仅用于演示"
+  },
+  {
+    "chapter": "未分类",
+    "qtype": "multi",
+    "stem": "以下哪些属于常见的版本控制操作?",
+    "options": [
+      "A. commit",
+      "B. push",
+      "C. print",
+      "D. merge"
+    ],
+    "answer": "ABD",
+    "analysis": "commit、push、merge 是版本控制操作,print 是输出语句。",
+    "source_type": "text",
+    "source_ref": "虚构示例数据",
+    "confidence": 1.0,
+    "review_status": "approved",
+    "note": "虚构示例,仅用于演示"
+  },
+  {
+    "chapter": "未分类",
+    "qtype": "single",
+    "stem": "在关系型数据库中,用于查询数据的语句是?",
+    "options": [
+      "A. INSERT",
+      "B. SELECT",
+      "C. UPDATE",
+      "D. DELETE"
+    ],
+    "answer": "B",
+    "analysis": "SELECT 用于查询,其余分别用于插入、更新和删除。",
+    "source_type": "text",
+    "source_ref": "虚构示例数据",
+    "confidence": 1.0,
+    "review_status": "approved",
+    "note": "虚构示例,仅用于演示"
+  },
+  {
+    "chapter": "未分类",
+    "qtype": "single",
+    "stem": "下列哪一个文件扩展名通常表示压缩包?",
+    "options": [
+      "A. .txt",
+      "B. .zip",
+      "C. .png",
+      "D. .mp3"
+    ],
+    "answer": "B",
+    "analysis": ".zip 是常见压缩格式,其余分别是文本、图片和音频。",
+    "source_type": "text",
+    "source_ref": "虚构示例数据",
+    "confidence": 1.0,
+    "review_status": "approved",
+    "note": "虚构示例,仅用于演示"
+  },
+  {
+    "chapter": "未分类",
+    "qtype": "multi",
+    "stem": "以下哪些是有效的 Git 分支命名?",
+    "options": [
+      "A. main",
+      "B. feature/login",
+      "C. bugfix/123",
+      "D. my branch"
+    ],
+    "answer": "ABC",
+    "analysis": "分支名不能包含空格,D 不合法。",
+    "source_type": "text",
+    "source_ref": "虚构示例数据",
+    "confidence": 1.0,
+    "review_status": "approved",
+    "note": "虚构示例,仅用于演示"
+  },
+  {
+    "chapter": "未分类",
+    "qtype": "single",
+    "stem": "HTTP 状态码 404 表示什么?",
+    "options": [
+      "A. 请求成功",
+      "B. 服务器错误",
+      "C. 资源未找到",
+      "D. 重定向"
+    ],
+    "answer": "C",
+    "analysis": "404 表示服务器找不到请求的资源。",
+    "source_type": "text",
+    "source_ref": "虚构示例数据",
+    "confidence": 1.0,
+    "review_status": "approved",
+    "note": "虚构示例,仅用于演示"
+  }
+]

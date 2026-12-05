@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ '编辑题目' if q else '新建题目' }}{% endblock %}
+{% block content %}
+<h1>{{ '编辑题目 #' ~ q.id if q else '新建题目' }}</h1>
+<div class="card">
+<form method="post">
+  <div class="form-row cols-2">
+    <div><label>章节</label><select name="chapter_id"><option value="">未分类</option>
+      {% for c in all_chapters %}<option value="{{ c.id }}" {% if q and q.chapter_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select></div>
+    <div><label>题型</label><select name="qtype">
+      <option value="single" {% if q and q.qtype == 'single' %}selected{% endif %}>单选题</option>
+      <option value="multi" {% if q and q.qtype == 'multi' %}selected{% endif %}>多选题</option>
+    </select></div>
+  </div>
+  <div class="form-row"><div><label>题干</label><textarea name="stem" required>{{ q.stem if q else '' }}</textarea></div></div>
+  <div class="form-row"><div><label>选项(每行一个,可省略 A. 前缀)</label>
+    <textarea name="options">{% if q %}{% for o in q.options %}{{ o }}
+{% endfor %}{% endif %}</textarea>
+  </div></div>
+  <div class="form-row cols-2">
+    <div><label>答案(如 B / ABCD)</label><input name="answer" value="{{ q.answer if q else '' }}"></div>
+    <div><label>置信度(0–1)</label><input name="confidence" type="number" step="0.01" min="0" max="1" value="{{ q.confidence if q else '1.0' }}"></div>
+  </div>
+  <div class="form-row"><div><label>解析</label><textarea name="analysis">{{ q.analysis if q else '' }}</textarea></div></div>
+  <div class="form-row cols-2">
+    <div><label>来源类型</label><select name="source_type">
+      {% for s in ['manual','text','docx','web','image_ocr'] %}<option value="{{ s }}" {% if q and q.source_type == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></div>
+    <div><label>审核状态</label><select name="review_status">
+      {% for s in ['approved','pending','rejected'] %}<option value="{{ s }}" {% if q and q.review_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></div>
+  </div>
+  <div class="form-row cols-2">
+    <div><label>来源文件 / URL</label><input name="source_ref" value="{{ q.source_ref if q else '' }}"></div>
+    <div><label>原图路径</label><input name="image_path" value="{{ q.image_path if q else '' }}"></div>
+  </div>
+  <div class="form-row"><div><label>备注</label><textarea name="note">{{ q.note if q else '' }}</textarea></div></div>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">保存</button>
+    <a class="btn" href="{{ url_for('questions') }}">返回题库</a>
+  </div>
+</form>
+</div>
+{% endblock %}

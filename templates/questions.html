@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}题库{% endblock %}
+{% block content %}
+<h1>题库</h1>
+<div class="card">
+  <form method="get" class="form-row inline">
+    <div><label>关键词</label><input name="keyword" value="{{ filters.keyword or '' }}" placeholder="题干 / 答案 / 备注"></div>
+    <div><label>章节</label><select name="chapter_id"><option value="">全部</option>
+      {% for c in all_chapters %}<option value="{{ c.id }}" {% if filters.chapter_id == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select></div>
+    <div><label>题型</label><select name="qtype"><option value="">全部</option>
+      <option value="single" {% if filters.qtype == 'single' %}selected{% endif %}>单选</option>
+      <option value="multi" {% if filters.qtype == 'multi' %}selected{% endif %}>多选</option>
+    </select></div>
+    <div><label>来源</label><select name="source_type"><option value="">全部</option>
+      {% for s in ['web','docx','text','image_ocr','manual'] %}<option value="{{ s }}" {% if filters.source_type == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></div>
+    <div><label>审核状态</label><select name="review_status"><option value="">全部</option>
+      <option value="approved" {% if filters.review_status == 'approved' %}selected{% endif %}>approved</option>
+      <option value="pending" {% if filters.review_status == 'pending' %}selected{% endif %}>pending</option>
+      <option value="rejected" {% if filters.review_status == 'rejected' %}selected{% endif %}>rejected</option>
+    </select></div>
+    <div><button class="btn btn-primary" type="submit">筛选</button></div>
+  </form>
+</div>
+
+<div class="section-title">
+  <span class="hint">共 {{ questions|length }} 题</span>
+  <a class="btn btn-primary btn-small" href="{{ url_for('question_new') }}">+ 新建题目</a>
+</div>
+
+{% if questions %}
+<div class="table-wrap"><table>
+  <tr><th>ID</th><th>章节</th><th>题型</th><th>题干</th><th>答案</th><th>来源</th><th>置信度</th><th>状态</th><th>操作</th></tr>
+  {% for q in questions %}
+  <tr>
+    <td>{{ q.id }}</td>
+    <td>{{ q.chapter_name or '未分类' }}</td>
+    <td>{{ '多选' if q.qtype == 'multi' else '单选' }}</td>
+    <td class="qstem"><a href="{{ url_for('question_detail', qid=q.id) }}">{{ q.stem|brief(60) }}</a></td>
+    <td>{{ q.answer }}</td>
+    <td><span class="tag tag-muted">{{ q.source_type }}</span></td>
+    <td>{{ '%.2f'|format(q.confidence) }}</td>
+    <td><span class="tag {{ 'tag-pending' if q.review_status == 'pending' else ('tag-danger' if q.review_status == 'rejected' else 'tag-ok') }}">{{ q.review_status }}</span></td>
+    <td><div class="actions"><a class="btn btn-small" href="{{ url_for('question_edit', qid=q.id) }}">编辑</a></div></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<div class="card"><p class="hint">没有符合条件的题目。</p></div>{% endif %}
+{% endblock %}

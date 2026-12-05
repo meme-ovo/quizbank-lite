@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}首页{% endblock %}
+{% block content %}
+<h1>首页</h1>
+<div class="grid grid-4">
+  <div class="metric"><div class="label">题目总数</div><div class="value">{{ stats.questions }}</div></div>
+  <div class="metric"><div class="label">章节数</div><div class="value">{{ stats.chapters }}</div></div>
+  <div class="metric"><div class="label">待确认</div><div class="value">{{ stats.pending }}</div></div>
+  <div class="metric"><div class="label">待裁决冲突</div><div class="value">{{ stats.conflicts }}</div></div>
+</div>
+
+<div class="grid grid-2" style="margin-top:18px">
+  <div class="card">
+    <h2>快速开始</h2>
+    <ol class="hint">
+      <li>在「导入」页粘贴文本 / 上传 .docx / 图片 OCR</li>
+      <li>有答案冲突时到「冲突裁决」页选择版本</li>
+      <li>考试时用「考试匹配」页粘贴或上传题目照片</li>
+    </ol>
+    <p class="hint">示例数据不会自动写入题库;如需练习,请用「导入」页粘贴自己的题目。</p>
+  </div>
+  <div class="card">
+    <h2>原则</h2>
+    <p class="hint">所有数据只保存在本机 <span class="mono">data/quiz.db</span>,仓库不包含真实题库与截图。</p>
+    <p class="hint">匹配不到时明确显示「匹配失败」,不会猜测或编造答案。低于阈值的候选一律标记「未确认」。</p>
+    <p class="hint">题库与截图请勿提交到 Git;需要备份时手动复制 <span class="mono">data/quiz.db</span> 到本地其他位置。</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title"><h2>最近题目</h2><a class="btn btn-small" href="{{ url_for('questions') }}">查看全部</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>章节</th><th>题型</th><th>题干</th><th>答案</th><th>状态</th></tr>
+    {% for q in recent %}
+    <tr>
+      <td>{{ q.id }}</td><td>{{ q.chapter_name or '未分类' }}</td>
+      <td>{{ '多选' if q.qtype == 'multi' else '单选' }}</td>
+      <td><a href="{{ url_for('question_detail', qid=q.id) }}">{{ q.stem|brief }}</a></td>
+      <td>{{ q.answer }}</td>
+      <td><span class="tag {{ 'tag-pending' if q.review_status == 'pending' else 'tag-ok' }}">{{ q.review_status }}</span></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="hint">题库为空。请到「导入」页添加题目。</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}冲突裁决{% endblock %}
+{% block content %}
+<h1>冲突裁决</h1>
+<p class="hint">对比依据是<b>答案文字</b>,不是字母:选项顺序不同导致字母不同不算冲突;字母相同但答案文字不同才算真冲突。裁决前不会写入正式答案。</p>
+{% for c in conflicts %}
+<div class="card">
+  <div class="section-title">
+    <h2>#{{ c.id }} {{ c.stem|brief(90) }}</h2>
+    <form method="post" action="{{ url_for('conflict_delete', cid=c.id) }}" onsubmit="return confirm('忽略此冲突?');">
+      <button class="btn btn-small btn-danger" type="submit">忽略</button></form>
+  </div>
+
+  <div class="compare-bar">
+    <div class="compare-main">
+      <span class="mini-label">文字答案对比</span>
+      <span class="side-a">A · {{ c.source_a_answer_text or '—' }}</span>
+      <span class="vs">vs</span>
+      <span class="side-b">B · {{ c.source_b_answer_text or '—' }}</span>
+    </div>
+    <span class="badge {{ 'badge-ok' if c.text_same else ('badge-conflict' if c.text_comparable else 'badge-muted') }}">
+      {{ '文字一致(仅字母不同)' if c.text_same else ('文字冲突' if c.text_comparable else '无法按文字对比') }}
+    </span>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="version-card">
+      <h3>版本 A <span class="letter-pill">{{ c.source_a_answer or '—' }}</span></h3>
+      {% if c.source_a_answer_text %}<p class="answer-line"><strong>答案文字:</strong> {{ c.source_a_answer_text }}</p>{% endif %}
+      {% if c.a_options %}
+      <ul class="opt-list">
+        {% for o in c.a_options %}
+        <li class="{{ 'opt-selected' if o.selected else '' }}">
+          {% if o.letter %}<b>{{ o.letter }}.</b> {% endif %}{{ o.text }}
+          {% if o.selected %}<span class="sel-mark">该版本答案</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="hint">该来源未保存选项文字。</p>
+      {% endif %}
+      <p class="hint">来源:{{ c.source_a_type }} · {{ c.source_a_ref or '—' }}</p>
+      <form method="post" action="{{ url_for('conflict_resolve', cid=c.id) }}">
+        <button class="btn btn-primary btn-small" name="choice" value="a" type="submit">采用版本 A</button>
+      </form>
+    </div>
+    <div class="version-card">
+      <h3>版本 B <span class="letter-pill">{{ c.source_b_answer or '—' }}</span></h3>
+      {% if c.source_b_answer_text %}<p class="answer-line"><strong>答案文字:</strong> {{ c.source_b_answer_text }}</p>{% endif %}
+      {% if c.b_options %}
+      <ul class="opt-list">
+        {% for o in c.b_options %}
+        <li class="{{ 'opt-selected' if o.selected else '' }}">
+          {% if o.letter %}<b>{{ o.letter }}.</b> {% endif %}{{ o.text }}
+          {% if o.selected %}<span class="sel-mark">该版本答案</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="hint">该来源未保存选项文字。</p>
+      {% endif %}
+      <p class="hint">来源:{{ c.source_b_type }} · {{ c.source_b_ref or '—' }}</p>
+      <form method="post" action="{{ url_for('conflict_resolve', cid=c.id) }}">
+        <button class="btn btn-primary btn-small" name="choice" value="b" type="submit">采用版本 B</button>
+      </form>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <form method="post" action="{{ url_for('conflict_resolve', cid=c.id) }}" class="form-row inline">
+    <div style="flex:1"><label>或输入答案(字母或答案文字)</label><input name="custom" placeholder="例如 B,或 示例答案文字"></div>
+    <div><button class="btn" name="choice" value="custom" type="submit">采用自定义</button></div>
+  </form>
+</div>
+{% else %}
+<div class="card"><p class="hint">没有待裁决的冲突。</p></div>
+{% endfor %}
+{% if history %}
+<h2>历史裁决记录</h2>
+{% for c in history %}
+<div class="card">
+  <h3>{{ c.stem|brief(90) }}</h3>
+  <p class="hint">
+    A · {{ c.source_a_answer or '—' }} {{ '(' ~ c.source_a_answer_text ~ ')' if c.source_a_answer_text else '' }}
+    vs B · {{ c.source_b_answer or '—' }} {{ '(' ~ c.source_b_answer_text ~ ')' if c.source_b_answer_text else '' }}
+    → 已采用 {{ c.chosen_answer or '—' }} {{ '(' ~ c.chosen_text ~ ')' if c.chosen_text else '' }}
+  </p>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

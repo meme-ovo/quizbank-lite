@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}章节管理{% endblock %}
+{% block content %}
+<h1>章节管理</h1>
+<div class="card">
+  <h2>新增章节</h2>
+  <form method="post" class="form-row inline">
+    <div style="flex:1"><label>章节名称</label><input name="name" placeholder="例如:第一讲章节测验" required></div>
+    <div><button class="btn btn-primary" type="submit">添加</button></div>
+  </form>
+</div>
+<div class="card">
+  <h2>章节列表</h2>
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>章节名称</th><th>题目数</th><th>操作</th></tr>
+    {% for c in chapters %}
+    <tr><td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.qcount }}</td>
+      <td><form method="post" action="{{ url_for('chapter_delete', cid=c.id) }}" onsubmit="return confirm('删除章节?题目会转为未分类。');">
+        <button class="btn btn-small btn-danger" type="submit">删除</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="hint">暂无章节</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

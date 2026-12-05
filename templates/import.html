@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}导入{% endblock %}
+{% block content %}
+<h1>导入题库</h1>
+<div class="grid grid-2">
+  <div class="card">
+    <h2>1. 粘贴文本</h2>
+    <p class="hint">支持题号 + 选项 + 答案格式,章节用「第X章 xxx」单独一行标记。</p>
+    <form method="post" action="{{ url_for('import_text_submit') }}">
+      <textarea name="text" style="min-height:200px" placeholder="第一章 概述
+1、下面哪项正确?
+A. 甲
+B. 乙
+答案:B
+解析:……"></textarea>
+      <div style="margin-top:10px"><button class="btn btn-primary" type="submit">解析并预览</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>2. 上传 .docx 题库</h2>
+    <p class="hint">解析文档段落与表格,结果与文本导入一致,需人工确认后入库。</p>
+    <form method="post" action="{{ url_for('import_docx_submit') }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".doc,.docx" required>
+      <div style="margin-top:10px"><button class="btn btn-primary" type="submit">解析并预览</button></div>
+    </form>
+    <div class="divider"></div>
+    <h2>3. 图片 OCR 导入(可上传或粘贴)</h2>
+    {% if ocr_available %}
+    <form method="post" action="{{ url_for('import_image_submit') }}" enctype="multipart/form-data">
+      <input type="file" name="image" id="importImageFile" accept="image/*" required>
+      <div class="paste-zone" id="importPasteZone" tabindex="0">点击此处后按 Ctrl+V 粘贴题目截图</div>
+      <img id="importPreview" class="paste-preview" alt="粘贴预览">
+      <div style="margin-top:10px"><button class="btn btn-primary" type="submit">识别并预览</button></div>
+    </form>
+    {% else %}
+    <p class="hint">未安装 OCR 依赖。可先用上方「粘贴文本」导入识别好的文字;需要图片识别时运行 <span class="mono">python -m pip install -r requirements-ocr.txt</span>。</p>
+    {% endif %}
+    {% if ocr_raw %}
+    <div class="divider"></div>
+    <h3>OCR 原始文本(请复制到左侧手动整理)</h3>
+    <textarea readonly style="min-height:140px">{{ ocr_raw }}</textarea>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

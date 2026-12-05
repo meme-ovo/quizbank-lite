@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}导入预览{% endblock %}
+{% block content %}
+<h1>导入预览</h1>
+<div class="card">
+  <p class="hint">解析到 {{ items|length }} 题。请勾选要入库的题目,并直接修正题干、选项、答案和章节。未勾选的不会入库。</p>
+  <form method="post" action="{{ url_for('import_commit', token=token) }}">
+    <div class="form-row cols-2">
+      <div><label>默认章节(单题留空时使用)</label><input name="chapter" value="未分类"></div>
+      <div style="display:flex;align-items:end"><label style="margin:0"><input type="checkbox" id="selall" onchange="toggleAll(this,'selected')" checked> 全选 / 取消全选</label></div>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>选择</th><th>题号</th><th>题干</th><th>选项(每行一个)</th><th>答案</th><th>章节</th><th>来源</th></tr>
+      {% for q in items %}
+      <tr>
+        <td><input type="checkbox" name="selected" value="{{ loop.index0 }}" checked></td>
+        <td>{{ q.number or loop.index }}</td>
+        <td><textarea name="stem_{{ loop.index0 }}" style="min-width:240px">{{ q.stem }}</textarea></td>
+        <td><textarea name="opts_{{ loop.index0 }}" style="min-width:200px">{% for o in q.options %}{{ o }}
+{% endfor %}</textarea></td>
+        <td><input name="answer_{{ loop.index0 }}" value="{{ q.answer or '' }}" style="min-width:70px"></td>
+        <td><input name="chap_{{ loop.index0 }}" value="{{ q.chapter or '' }}" placeholder="默认" style="min-width:120px"></td>
+        <td><span class="tag tag-muted">{{ q.source_type or 'text' }}</span></td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn btn-primary" type="submit">确认入库</button>
+      <a class="btn" href="{{ url_for('import_page') }}">放弃</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

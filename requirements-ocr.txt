@@ -1,0 +1,4 @@
+# 图片 OCR 依赖已合并到 requirements.txt(rapidocr_onnxruntime)。
+# 安装方式: python -m pip install -r requirements.txt
+# 本文件保留仅为兼容旧说明,无需单独安装。
+-r requirements.txt
